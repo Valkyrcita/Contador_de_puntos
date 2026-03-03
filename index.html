@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analizador de Puntos en Mensajes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #9d4edd 0%, #560bad 100%);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .input-section, .output-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #9d4edd;
+            color: #560bad;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 350px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #9d4edd;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .analyze-btn {
+            background-color: #9d4edd;
+            color: white;
+        }
+        
+        .analyze-btn:hover {
+            background-color: #7b2cbf;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(157, 78, 221, 0.3);
+        }
+        
+        .clear-btn {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        
+        .clear-btn:hover {
+            background-color: #e0e0e0;
+            transform: translateY(-2px);
+        }
+        
+        .results {
+            margin-top: 25px;
+        }
+        
+        .result-item {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid #560bad;
+            transition: transform 0.2s;
+        }
+        
+        .result-item:hover {
+            transform: translateX(5px);
+        }
+        
+        .person-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #9d4edd;
+            margin-bottom: 15px;
+        }
+        
+        .total-points {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        .points-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .points-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+        
+        .emoji-icon {
+            font-size: 1.5rem;
+        }
+        
+        .total-all {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #560bad;
+            padding: 10px 20px;
+            background-color: rgba(157, 78, 221, 0.1);
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        
+        .points-detail {
+            margin-top: 15px;
+            color: #666;
+            font-size: 0.9rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .point-item {
+            padding: 3px 8px;
+            background-color: #f0f0f0;
+            border-radius: 4px;
+        }
+        
+        .summary {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: rgba(157, 78, 221, 0.05);
+            border-radius: 10px;
+            border-left: 5px solid #ff4081;
+        }
+        
+        .summary-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #ff4081;
+        }
+        
+        .summary-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .summary-item {
+            padding: 10px 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .instructions {
+            background-color: rgba(86, 11, 173, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        
+        .instructions h3 {
+            color: #560bad;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .emoji-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .emoji-sample {
+            font-size: 1.3rem;
+            padding: 2px 5px;
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+    
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .input-section, .output-section {
+                min-width: 100%;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .total-points {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Analizador de Puntos en Mensajes</h1>
+            <p class="subtitle">Extrae nombres y suma puntos de mensajes de chat</p>
+        </header>
+        
+        <div class="instructions">
+            <h3>📋 Instrucciones:</h3>
+            <ul>
+                <li>Pega tus mensajes en el área de texto (formato: +[cantidad] [emoji] @[nombre])</li>
+                <li>Haz clic en "Analizar Mensajes" para procesar los datos</li>
+                <li>Los resultados mostrarán el total de puntos por persona, separados por tipo de emoji</li>
+                <li>Puedes usar el botón "Limpiar" para empezar de nuevo</li>
+            </ul>
+            <div class="emoji-list">
+                <span class="emoji-sample">🤍</span>
+                <span class="emoji-sample">💜</span>
+                <span class="emoji-sample">💛</span>
+                <span class="emoji-sample">💚</span>
+                <span class="emoji-sample">💙</span>
+                <span class="emoji-sample">🧡</span>
+                <span class="emoji-sample">❤️</span>
+                <span class="emoji-sample">🖤</span>
+                <span class="emoji-sample">🩵</span>
+                <span class="emoji-sample">🩷</span>
+                <span class="emoji-sample">🤎</span>
+                <span class="emoji-sample">🩶</span>
+                <span class="emoji-sample">♥️</span>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2 class="section-title">Mensajes a Analizar</h2>
+                <textarea id="messageInput" placeholder="Pega aquí tus mensajes...">⁩</textarea>
+                
+                <div class="button-group">
+                    <button class="analyze-btn" id="analyzeBtn">Analizar Mensajes</button>
+                    <button class="clear-btn" id="clearBtn">Limpiar</button>
+                </div>
+            </div>
+            
+            <div class="output-section">
+                <h2 class="section-title">Resultados</h2>
+                <div id="resultsContainer"></div>
+                
+                <div id="summaryContainer" class="summary">
+                    <div class="summary-title">Resumen del Análisis</div>
+                    <div id="summaryContent">Esperando análisis de datos...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Script cargado - Iniciando aplicación...');
+        
+        // ========== ELEMENTOS DEL DOM ==========
+        const messageInput = document.getElementById('messageInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const summaryContent = document.getElementById('summaryContent');
+        
+        // Verificar que todos los elementos existan
+        if (!messageInput || !analyzeBtn || !clearBtn || !resultsContainer || !summaryContent) {
+            console.error('ERROR: No se encontraron todos los elementos del DOM');
+            alert('Error al cargar la aplicación. Recarga la página.');
+            return;
+        }
+        
+        console.log('Elementos del DOM encontrados correctamente');
+        
+        // ========== CONFIGURACIÓN ==========
+        const HEART_EMOJIS = ['🤍', '💜', '💛', '💚', '💙', '🧡', '❤️', '🖤', '🩵', '🩷', '🤎', '🩶', '♥️'];
+        
+        // ========== VARIABLES DE ESTADO ==========
+        let lastResults = null;
+        let lastPodiums = null;
+        let exportButtonAdded = false;
+        
+        // ========== FUNCIONES BÁSICAS ==========
+        
+        function detectHeartEmoji(text, startIndex) {
+            if (!text || startIndex >= text.length) return '';
+            
+            const searchLength = Math.min(10, text.length - startIndex);
+            const searchText = text.substring(startIndex, startIndex + searchLength);
+            
+            // Buscar en orden de prioridad
+            for (const emoji of HEART_EMOJIS) {
+                if (searchText.indexOf(emoji) !== -1) {
+                    return emoji;
+                }
+            }
+            
+            return '';
+        }
+        
+        function findAllHearts(text) {
+            const found = [];
+            for (const emoji of HEART_EMOJIS) {
+                if (text.indexOf(emoji) !== -1) {
+                    found.push(emoji);
+                }
+            }
+            return found;
+        }
+        
+        function cleanName(name) {
+            if (!name) return '';
+            
+            // Eliminar caracteres problemáticos pero mantener emojis
+            let cleaned = name;
+            
+            // Eliminar caracteres de control específicos
+            cleaned = cleaned.replace(/[\u200B-\u200D\uFEFF\u202E]/g, '');
+            
+            // Eliminar símbolos no deseados (pero mantener puntos y espacios)
+            cleaned = cleaned.replace(/[\[\]{}()<>~`!@#$%^&*_+=|\\:;"',?⁨⁩]/g, ' ');
+            
+            // Reducir múltiples espacios a uno solo
+            cleaned = cleaned.replace(/\s+/g, ' ').trim();
+            
+            return cleaned || name;
+        }
+        
+        // ========== FUNCIÓN PRINCIPAL DE ANÁLISIS ==========
+        
+        function analyzeMessages() {
+            console.log('Iniciando análisis...');
+            
+            const messages = messageInput.value;
+            if (!messages || !messages.trim()) {
+                alert('Por favor, ingresa algunos mensajes para analizar.');
+                return;
+            }
+            
+            const lines = messages.split('\n');
+            const results = {};
+            const podiumTotals = {};
+            
+            // Inicializar podios
+            HEART_EMOJIS.forEach(emoji => {
+                podiumTotals[emoji] = 0;
+            });
+            
+            let processedLines = 0;
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                if (!line.trim()) continue;
+                
+                const lineLower = line.toLowerCase();
+                
+                // DETECTAR PODIOS
+                if (lineLower.includes('podio')) {
+                    const podiumMatch = line.match(/podio\s*([+-]?)\s*(\d+)/i);
+                    if (podiumMatch) {
+                        const sign = podiumMatch[1] || '+';
+                        const points = parseInt(podiumMatch[2]);
+                        const finalPoints = sign === '+' ? points : -points;
+                        
+                        const hearts = findAllHearts(line);
+                        const houseEmoji = hearts.length > 0 ? hearts[0] : '🩵';
+                        
+                        podiumTotals[houseEmoji] += finalPoints;
+                        processedLines++;
+                        continue;
+                    }
+                }
+                
+                // DETECTAR PUNTOS NORMALES
+                const pointMatch = line.match(/([+-])\s*(\d+)/);
+                if (!pointMatch) continue;
+                
+                const sign = pointMatch[1];
+                const points = parseInt(pointMatch[2]);
+                const finalPoints = sign === '+' ? points : -points;
+                
+                const pointIndex = line.indexOf(pointMatch[0]);
+                const afterSignIndex = pointIndex + pointMatch[0].length;
+                
+                // Obtener emoji
+                const emoji = detectHeartEmoji(line, afterSignIndex);
+                if (!emoji) continue;
+                
+                // BUSCAR NOMBRE (versión simple y confiable)
+                let name = '';
+                
+                // Opción 1: Nombre después de @
+                const atMatch = line.match(/@([^\s\n]+)/);
+                if (atMatch) {
+                    name = cleanName(atMatch[1]);
+                }
+                
+                // Opción 2: Si no hay @, buscar texto después del emoji
+                if (!name) {
+                    const emojiIndex = line.indexOf(emoji, afterSignIndex);
+                    if (emojiIndex !== -1) {
+                        const afterEmoji = line.substring(emojiIndex + emoji.length, emojiIndex + emoji.length + 50);
+                        const nameMatch = afterEmoji.match(/([A-Za-zÁÉÍÓÚáéíóúÑñ\s.]+)/);
+                        if (nameMatch) {
+                            name = cleanName(nameMatch[0].trim());
+                        }
+                    }
+                }
+                
+                // Opción 3: Extraer cualquier texto que no sea número o emoji
+                if (!name) {
+                    const textAfterPoints = line.substring(afterSignIndex);
+                    const words = textAfterPoints.split(/\s+/).filter(word => {
+                        return word.length > 1 && 
+                               !word.match(/^\d+$/) && 
+                               !HEART_EMOJIS.some(heart => word.includes(heart));
+                    });
+                    
+                    if (words.length > 0) {
+                        name = cleanName(words[0]);
+                    }
+                }
+                
+                if (!name || name.length < 1) {
+                    console.log(`Línea ${i + 1}: No se pudo extraer nombre`);
+                    continue;
+                }
+                
+                // REGISTRAR RESULTADO
+                if (!results[name]) {
+                    results[name] = {
+                        totals: {},
+                        details: []
+                    };
+                }
+                
+                if (!results[name].totals[emoji]) {
+                    results[name].totals[emoji] = 0;
+                }
+                results[name].totals[emoji] += finalPoints;
+                
+                results[name].details.push({
+                    points: finalPoints,
+                    emoji: emoji,
+                    raw: line.trim()
+                });
+                
+                processedLines++;
+            }
+            
+            console.log(`Análisis completado. Líneas procesadas: ${processedLines}`);
+            console.log('Resultados:', results);
+            
+            // Guardar para exportación
+            lastResults = results;
+            lastPodiums = podiumTotals;
+            
+            // Mostrar resultados
+            displayResults(results, podiumTotals);
+            
+            // Asegurar botón de exportación
+            addExportButton();
+        }
+        
+        // ========== MOSTRAR RESULTADOS ==========
+        
+        function displayResults(results, podiumTotals) {
+            // Limpiar contenedores
+            resultsContainer.innerHTML = '';
+            summaryContent.innerHTML = '';
+            
+            if (Object.keys(results).length === 0) {
+                resultsContainer.innerHTML = '<div class="result-item">No se encontraron patrones válidos en los mensajes.</div>';
+                summaryContent.innerHTML = 'No se pudieron extraer datos de los mensajes.';
+                return;
+            }
+            
+            // Ordenar resultados
+            const sortedResults = Object.entries(results).sort((a, b) => {
+                const totalA = Object.values(a[1].totals).reduce((sum, val) => sum + val, 0);
+                const totalB = Object.values(b[1].totals).reduce((sum, val) => sum + val, 0);
+                return totalB - totalA;
+            });
+            
+            // Estadísticas
+            let peopleCount = 0;
+            let totalAllPoints = 0;
+            const globalTotals = {};
+            
+            // Crear elementos para cada persona
+            for (const [name, data] of sortedResults) {
+                peopleCount++;
+                const totalPerson = Object.values(data.totals).reduce((sum, val) => sum + val, 0);
+                totalAllPoints += totalPerson;
+                
+                // Actualizar totales globales
+                for (const [emoji, points] of Object.entries(data.totals)) {
+                    globalTotals[emoji] = (globalTotals[emoji] || 0) + points;
+                }
+                
+                // Crear elemento
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                resultItem.style.borderLeftColor = totalPerson >= 0 ? '#560bad' : '#ff4081';
+                
+                // Elementos por emoji
+                const emojiElements = Object.entries(data.totals).map(([emoji, points]) => {
+                    const pointColor = points >= 0 ? '' : 'style="color: #ff4081;"';
+                    return `<div class="points-type"><span class="points-value" ${pointColor}>${points}</span> <span class="emoji-icon">${emoji}</span></div>`;
+                }).join('');
+                
+                // Detalles
+                const detailItems = data.details.slice(0, 5).map(d => {
+                    const sign = d.points >= 0 ? '+' : '';
+                    const color = d.points >= 0 ? '' : 'style="color: #ff4081;"';
+                    return `<span class="point-item" ${color}>${sign}${d.points}${d.emoji}</span>`;
+                }).join(' ');
+                
+                const moreItems = data.details.length > 5 ? 
+                    `<span class="point-item">... y ${data.details.length - 5} más</span>` : '';
+                
+                const totalDisplay = totalPerson >= 0 ? 
+                    `<div class="total-all">Total: ${totalPerson}</div>` :
+                    `<div class="total-all" style="color: #ff4081;">Total: ${totalPerson}</div>`;
+                
+                resultItem.innerHTML = `
+                    <div class="person-name">${name}</div>
+                    <div class="total-points">${emojiElements}</div>
+                    ${totalDisplay}
+                    <div class="points-detail">${detailItems}${moreItems}</div>
+                `;
+                
+                resultsContainer.appendChild(resultItem);
+            }
+            
+            // Podios
+            let podiumSection = '';
+            let totalPodiumPoints = 0;
+            let hasPodiums = false;
+            
+            const activePodiums = Object.entries(podiumTotals).filter(([emoji, points]) => points !== 0);
+            
+            if (activePodiums.length > 0) {
+                hasPodiums = true;
+                podiumSection = `
+                    <div class="summary" style="margin-top: 20px; border-left-color: #FFD700;">
+                        <div class="summary-title" style="color: #FFD700;">🏆 Puntos de Podio por Casa</div>
+                        <div class="summary-content">
+                `;
+                
+                activePodiums.forEach(([emoji, points]) => {
+                    totalPodiumPoints += points;
+                    const sign = points >= 0 ? '+' : '';
+                    podiumSection += `
+                        <div class="summary-item">
+                            <strong>Casa ${emoji}:</strong> ${sign}${points}
+                        </div>
+                    `;
+                });
+                
+                podiumSection += `
+                        </div>
+                        <div style="margin-top: 15px; font-weight: bold;">
+                            <strong>Total Podios:</strong> ${totalPodiumPoints >= 0 ? '+' : ''}${totalPodiumPoints}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Resumen general
+            const globalEmojiSummary = Object.entries(globalTotals)
+                .filter(([_, points]) => points !== 0)
+                .sort((a, b) => b[1] - a[1])
+                .map(([emoji, points]) => {
+                    const sign = points >= 0 ? '+' : '';
+                    return `<div class="summary-item"><strong>Total ${emoji}:</strong> ${sign}${points}</div>`;
+                }).join('');
+            
+            const grandTotal = totalAllPoints + totalPodiumPoints;
+            
+            summaryContent.innerHTML = `
+                <div class="summary-content">
+                    <div class="summary-item">
+                        <strong>Personas encontradas:</strong> ${peopleCount}
+                    </div>
+                    ${globalEmojiSummary}
+                    <div class="summary-item">
+                        <strong>Total personas:</strong> ${totalAllPoints >= 0 ? '+' : ''}${totalAllPoints}
+                    </div>
+                    ${hasPodiums ? `<div class="summary-item"><strong>Total podios:</strong> ${totalPodiumPoints >= 0 ? '+' : ''}${totalPodiumPoints}</div>` : ''}
+                    <div class="summary-item" style="background-color: rgba(157, 78, 221, 0.1); font-weight: bold;">
+                        <strong>TOTAL GENERAL:</strong> ${grandTotal >= 0 ? '+' : ''}${grandTotal}
+                    </div>
+                    <div class="summary-item">
+                        <strong>Promedio por persona:</strong> ${peopleCount > 0 ? Math.round(totalAllPoints / peopleCount) : 0}
+                    </div>
+                </div>
+                ${podiumSection}
+            `;
+        }
+        
+        // ========== SISTEMA DE EXPORTACIÓN ==========
+        
+        function addExportButton() {
+            if (exportButtonAdded) return;
+            
+            // Verificar si ya existe
+            if (document.getElementById('exportBtn')) {
+                exportButtonAdded = true;
+                return;
+            }
+            
+            const buttonGroup = document.querySelector('.button-group');
+            if (!buttonGroup) return;
+            
+            const exportBtn = document.createElement('button');
+            exportBtn.id = 'exportBtn';
+            exportBtn.className = 'analyze-btn';
+            exportBtn.innerHTML = '📥 Exportar a TXT';
+            exportBtn.style.backgroundColor = '#28a745';
+            exportBtn.style.marginTop = '10px';
+            
+            exportBtn.addEventListener('click', function() {
+                exportToTxt();
+            });
+            
+            buttonGroup.appendChild(exportBtn);
+            exportButtonAdded = true;
+            console.log('Botón de exportación agregado');
+        }
+        
+        function exportToTxt() {
+            if (!lastResults || Object.keys(lastResults).length === 0) {
+                alert('No hay resultados para exportar. Primero analiza los mensajes.');
+                return;
+            }
+            
+            try {
+                // Crear contenido
+                let content = `ANÁLISIS DE PUNTOS - ${new Date().toLocaleString()}\n`;
+                content += '='.repeat(60) + '\n\n';
+                
+                content += 'RESULTADOS:\n';
+                content += '='.repeat(60) + '\n\n';
+                
+                // Ordenar resultados
+                const sortedResults = Object.entries(lastResults).sort((a, b) => {
+                    const totalA = Object.values(a[1].totals).reduce((sum, val) => sum + val, 0);
+                    const totalB = Object.values(b[1].totals).reduce((sum, val) => sum + val, 0);
+                    return totalB - totalA;
+                });
+                
+                sortedResults.forEach(([name, data], index) => {
+                    const totalPerson = Object.values(data.totals).reduce((sum, val) => sum + val, 0);
+                    content += `${index + 1}. ${name}: ${totalPerson} puntos\n`;
+                    
+                    // Detalles por emoji
+                    Object.entries(data.totals).forEach(([emoji, points]) => {
+                        const sign = points >= 0 ? '+' : '';
+                        content += `   ${sign}${points} ${emoji}\n`;
+                    });
+                    
+                    content += '\n';
+                });
+                
+                // Podios si hay
+                if (lastPodiums) {
+                    const activePodiums = Object.entries(lastPodiums).filter(([_, points]) => points !== 0);
+                    if (activePodiums.length > 0) {
+                        content += 'PODIOS:\n';
+                        content += '='.repeat(60) + '\n\n';
+                        
+                        activePodiums.forEach(([emoji, points]) => {
+                            const sign = points >= 0 ? '+' : '';
+                            content += `Casa ${emoji}: ${sign}${points}\n`;
+                        });
+                        
+                        content += '\n';
+                    }
+                }
+                
+                // Crear y descargar archivo
+                const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                
+                const now = new Date();
+                const filename = `analisis_${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}_${now.getHours()}-${now.getMinutes()}.txt`;
+                
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                console.log('Archivo exportado:', filename);
+                
+            } catch (error) {
+                console.error('Error al exportar:', error);
+                alert('Error al exportar los datos.');
+            }
+        }
+        
+        // ========== FUNCIONES AUXILIARES ==========
+        
+        function clearContent() {
+            messageInput.value = '';
+            resultsContainer.innerHTML = '';
+            summaryContent.innerHTML = 'Esperando análisis de datos...';
+            lastResults = null;
+            lastPodiums = null;
+            console.log('Contenido limpiado');
+        }
+        
+// ========== INICIALIZACIÓN ==========
+        
+        function init() {
+            console.log('Inicializando aplicación...');
+            
+            // Configurar eventos
+            analyzeBtn.addEventListener('click', analyzeMessages);
+            clearBtn.addEventListener('click', clearContent);
+            
+            // Análisis automático al cargar si hay contenido
+            setTimeout(() => {
+                if (messageInput.value.trim()) {
+                    console.log('Contenido detectado, analizando automáticamente...');
+                    analyzeMessages();
+                } else {
+                    console.log('Sin contenido inicial');
+                }
+            }, 1000);
+            
+            console.log('Aplicación inicializada correctamente');
+        }
+        
+        // Iniciar la aplicación
+        init();
+    });
+</script>
